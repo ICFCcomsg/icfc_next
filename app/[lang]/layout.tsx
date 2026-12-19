@@ -55,11 +55,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <head>
         {/* Unreviewed translations stay out of search until published in lib/i18n.ts. */}
         {!isPublished(segment) && <meta name="robots" content="noindex, follow" />}
-        {/* Google Consent Mode defaults must run before GTM loads. */}
-        {/* Plain inline script so it runs first; extensions (ad/popup blockers) often rewrite it, hence suppressHydrationWarning. */}
-        <script
+        {/* Google Consent Mode defaults must run before GTM loads, so before any hydration. */}
+        <Script
           id="consent-defaults"
-          suppressHydrationWarning
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted',wait_for_update:500});`,
@@ -73,8 +72,8 @@ gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personali
         )}
       </head>
       <body className="bg-white font-sans text-[16px] leading-normal text-[#616C74] antialiased [&_button]:cursor-pointer [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-[#AB052D] [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-[#AB052D]">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(organizationJsonLd()) }} />
         <I18nProvider value={{ segment: lang.segment, prefix: lang.prefix, dict }}>
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(organizationJsonLd()) }} />
           {children}
           <CookieConsent t={strings} />
           <FloatingDock t={strings} lang={lang.code} chatScriptSrc={process.env.NEXT_PUBLIC_FRAPPE_CHAT_SRC} />
