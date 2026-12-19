@@ -53,7 +53,7 @@ function subscribeScroll(update: () => void) {
   return () => window.removeEventListener("scroll", update);
 }
 
-export function SiteHeader({ route, onlineCourses }: { route: string; onlineCourses: boolean }) {
+export function SiteHeader({ route, onlineCourses, loginUrl }: { route: string; onlineCourses: boolean; loginUrl?: string }) {
   const nav = onlineCourses
     ? navigation
     : navigation.map(([key, path, subs]) => [key, path, subs?.filter(([, href]) => href !== "/training/calendar")] as (typeof navigation)[number]);
@@ -161,6 +161,15 @@ export function SiteHeader({ route, onlineCourses }: { route: string; onlineCour
         >
           {copy.header.get_quote} ↗
         </SiteLink>
+        {loginUrl && (
+          <a
+            href={loginUrl}
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-white/20 bg-transparent text-2xl transition-colors hover:bg-[#AB052D] md:size-13.5"
+            aria-label="Log in to the ICFC Digital LMS"
+          >
+            <Icon name="user" />
+          </a>
+        )}
         <button
           className="grid size-9 shrink-0 place-items-center rounded-full border border-white/20 bg-transparent text-2xl transition-colors hover:bg-[#AB052D] md:size-13.5"
           type="button"

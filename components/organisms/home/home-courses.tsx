@@ -1,23 +1,10 @@
 import { SiteLink } from "@/components/atoms/site-link";
-import { EnrollButton } from "@/components/molecules/enroll-button";
 import { CONTAINER } from "@/components/atoms/container";
 import { getDictionary } from "@/lib/dictionary";
 import siteEn from "@/lib/i18n/site/en.json";
-import { getUpcomingCourses } from "@/lib/lms";
+import { getUpcomingCourses, dateRange } from "@/lib/lms";
 import { getSiteFlags } from "@/lib/frappe";
 import { section, eyebrow, h2, p } from "./styles";
-
-const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
-
-// "14–16 Nov 2026", "30 Nov – 02 Dec 2026", "01 Nov 2026 – 31 Jan 2027"
-function dateRange(start: string, end: string) {
-  const a = new Date(start), b = new Date(end);
-  const full = (d: Date) => fmt(d, { day: "2-digit", month: "short", year: "numeric" });
-  if (start === end) return full(a);
-  if (a.getUTCFullYear() !== b.getUTCFullYear()) return `${full(a)} – ${full(b)}`;
-  if (a.getUTCMonth() !== b.getUTCMonth()) return `${fmt(a, { day: "2-digit", month: "short" })} – ${full(b)}`;
-  return `${fmt(a, { day: "2-digit" })}–${full(b)}`;
-}
 
 export async function HomeCourses() {
   // Courses are booked on the LMS, so the section hides with the online-course flag.
@@ -46,11 +33,13 @@ export async function HomeCourses() {
                 </span>
                 <span className="text-[13px] text-[#616C74]">{c.time}</span>
               </div>
-              <h3 className="mt-0 mb-2 text-[18px] font-semibold leading-snug text-[#2B3944]">{c.title}</h3>
+              <h3 className="mt-0 mb-2 text-[18px] font-semibold leading-snug text-[#2B3944]">
+                <SiteLink href={`/training/courses/${encodeURIComponent(c.id)}`} className="hover:text-[#AB052D]">{c.title}</SiteLink>
+              </h3>
               <p className="mt-0 mb-5 text-[14px] text-[#616C74]">{h.courses_mode}: {c.mode}</p>
-              <EnrollButton courseTitle={c.title} className="mt-auto rounded-lg bg-[#F1F3F5] py-2.5 text-center text-[15px] font-medium text-[#2B3944] hover:bg-[#AB052D] hover:text-white">
+              <SiteLink href={`/training/courses/${encodeURIComponent(c.id)}`} className="mt-auto rounded-lg bg-[#F1F3F5] py-2.5 text-center text-[15px] font-medium text-[#2B3944] hover:bg-[#AB052D] hover:text-white">
                 {h.courses_book} →
-              </EnrollButton>
+              </SiteLink>
             </div>
           ))}
         </div>

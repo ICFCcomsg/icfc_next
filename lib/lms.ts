@@ -38,3 +38,21 @@ export async function getUpcomingCourses(): Promise<Course[]> {
     return [];
   }
 }
+
+/** A single upcoming run by its batch id, for the course detail page. Null if not found or unreadable. */
+export async function getCourse(id: string): Promise<Course | null> {
+  const courses = await getUpcomingCourses();
+  return courses.find((c) => c.id === id) ?? null;
+}
+
+const fmtDate = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
+
+/** "14–16 Nov 2026", "30 Nov – 02 Dec 2026", "01 Nov 2026 – 31 Jan 2027" */
+export function dateRange(start: string, end: string) {
+  const a = new Date(start), b = new Date(end);
+  const full = (d: Date) => fmtDate(d, { day: "2-digit", month: "short", year: "numeric" });
+  if (start === end) return full(a);
+  if (a.getUTCFullYear() !== b.getUTCFullYear()) return `${full(a)} – ${full(b)}`;
+  if (a.getUTCMonth() !== b.getUTCMonth()) return `${fmtDate(a, { day: "2-digit", month: "short" })} – ${full(b)}`;
+  return `${fmtDate(a, { day: "2-digit" })}–${full(b)}`;
+}

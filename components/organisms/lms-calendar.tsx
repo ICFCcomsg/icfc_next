@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { EnrollButton } from "@/components/molecules/enroll-button";
+import { SiteLink } from "@/components/atoms/site-link";
 
 /** A course run from the LMS feed (lib/lms.ts). */
 export type Course = {
@@ -90,7 +90,7 @@ export function LmsCalendar({ courses, locale = "en-SG" }: { courses: Course[]; 
                 {c.end !== c.start && <span> to {fmtDate(c.end, locale)}</span>}
               </div>
               <div className="icfc-cal-main">
-                <h3>{c.title}</h3>
+                <h3><SiteLink href={`/training/courses/${encodeURIComponent(c.id)}`}>{c.title}</SiteLink></h3>
                 {c.service && <p className="icfc-muted">{c.service}</p>}
                 <p className="icfc-tags">
                   <span className="icfc-pill">{c.mode}</span>
@@ -101,9 +101,9 @@ export function LmsCalendar({ courses, locale = "en-SG" }: { courses: Course[]; 
               </div>
               <div className="icfc-cal-cta">
                 {c.feeSGD != null && <p className="icfc-fee">S${Number(c.feeSGD).toLocaleString("en-SG")}</p>}
-                <EnrollButton courseTitle={c.title} className="icfc-btn">
-                  Enrol
-                </EnrollButton>
+                <SiteLink href={`/training/courses/${encodeURIComponent(c.id)}`} className="icfc-btn">
+                  View course
+                </SiteLink>
               </div>
             </li>
           ))}
@@ -131,9 +131,9 @@ export function LmsCalendar({ courses, locale = "en-SG" }: { courses: Course[]; 
                   <>
                     <span className="icfc-cal-num">{day}</span>
                     {onDay(day).map((c) => (
-                      <EnrollButton key={c.id} courseTitle={c.title} className="icfc-cal-chip">
+                      <SiteLink key={c.id} href={`/training/courses/${encodeURIComponent(c.id)}`} className="icfc-cal-chip" title={c.title}>
                         {c.title}
-                      </EnrollButton>
+                      </SiteLink>
                     ))}
                   </>
                 )}
