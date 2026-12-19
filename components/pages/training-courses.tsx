@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- course images come from the Frappe LMS host, not a configured Next.js image domain */
 import { notFound } from "next/navigation";
 import { SiteBreadcrumb } from "@/components/molecules/site-breadcrumb";
 import { SitePageTemplate } from "@/components/templates/site-page-template";
@@ -28,8 +29,12 @@ export async function TrainingCoursesPageContent() {
                   <SiteLink
                     key={c.id}
                     href={`/training/courses/${encodeURIComponent(c.id)}`}
-                    className="flex flex-col rounded-2xl border border-[#DBDEE1] bg-white p-6 transition-colors hover:border-[#AB052D]"
+                    className="flex flex-col overflow-hidden rounded-2xl border border-[#DBDEE1] bg-white transition-colors hover:border-[#AB052D]"
                   >
+                    {c.image && (
+                      <img src={c.image} alt="" className="aspect-video w-full object-cover" loading="lazy" />
+                    )}
+                    <div className="flex flex-col p-6 grow">
                     <div className="mb-4 flex items-center justify-between gap-2">
                       <span className="rounded-full bg-[rgba(171,5,45,0.08)] px-2.5 py-1 text-[13px] font-semibold text-[#AB052D]">
                         {dateRange(c.start, c.end)}
@@ -42,6 +47,7 @@ export async function TrainingCoursesPageContent() {
                     <p className="mt-auto text-[15px] font-medium text-[#AB052D]">
                       {c.feeSGD != null ? `S$${c.feeSGD.toLocaleString("en-SG")}` : "View pricing"} →
                     </p>
+                    </div>
                   </SiteLink>
                 ))}
               </div>

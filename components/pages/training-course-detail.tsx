@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- course images come from the Frappe LMS host, not a configured Next.js image domain */
 import { SiteBreadcrumb } from "@/components/molecules/site-breadcrumb";
 import { SitePageTemplate } from "@/components/templates/site-page-template";
 import { SiteLink } from "@/components/atoms/site-link";
@@ -24,9 +25,17 @@ export function TrainingCourseDetailPageContent({ course, locale = "en-SG" }: { 
         />
         <section className="py-20 max-[767px]:py-12">
           <Container>
-            <SiteLink href="/training/calendar" className="mb-8 inline-block font-medium text-[#AB052D] hover:underline">
+            <SiteLink href="/training/courses" className="mb-8 inline-block font-medium text-[#AB052D] hover:underline">
               ← All courses
             </SiteLink>
+            {course.image && (
+              <img
+                src={course.image}
+                alt={course.title}
+                className="mb-8 aspect-21/9 w-full rounded-2xl object-cover max-[575px]:aspect-video"
+                loading="eager"
+              />
+            )}
             <div className="grid grid-cols-[1.4fr_1fr] gap-10 max-[991px]:grid-cols-1">
               <div className="rounded-2xl border border-[#DBDEE1] bg-white p-8 max-[575px]:p-6">
                 <h2 className="mt-0 mb-6 text-[22px] font-semibold text-[#2B3944]">Course run details</h2>

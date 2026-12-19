@@ -22,6 +22,7 @@ export function mapFrappeBatch(b: Row, enrolled: number, lmsBase: string): Cours
     feeSGD: b.paid_batch && b.currency === "SGD" ? Number(b.amount) : null,
     seats: seats > 0 ? Math.max(0, seats - enrolled) : null,
     funding: b.custom_ssg_funded ? "SSG funding available. Eligibility is shown on the course page." : "",
+    image: b.meta_image ? new URL(String(b.meta_image), lmsBase).href : null,
     url: new URL(`/lms/batches/${encodeURIComponent(String(b.name))}`, lmsBase).href,
   };
 }
