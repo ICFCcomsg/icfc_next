@@ -32,7 +32,7 @@ export function TrainingCourseDetailPageContent({ course, locale = "en-SG" }: { 
               <img
                 src={course.image}
                 alt={course.title}
-                className="mb-8 aspect-21/9 w-full rounded-2xl object-cover max-[575px]:aspect-video"
+                className="mb-8 h-70 w-full rounded-2xl object-cover max-[575px]:h-50"
                 loading="eager"
               />
             )}

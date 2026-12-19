@@ -32,7 +32,7 @@ export async function TrainingCoursesPageContent() {
                     className="flex flex-col overflow-hidden rounded-2xl border border-[#DBDEE1] bg-white transition-colors hover:border-[#AB052D]"
                   >
                     {c.image && (
-                      <img src={c.image} alt="" className="aspect-video w-full object-cover" loading="lazy" />
+                      <img src={c.image} alt="" className="h-45 w-full object-cover" loading="lazy" />
                     )}
                     <div className="flex flex-col p-6 grow">
                     <div className="mb-4 flex items-center justify-between gap-2">
