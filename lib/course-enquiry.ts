@@ -23,7 +23,8 @@ export const PHONE_COUNTRIES = [
 
 export const NATIONALITIES = ["Singapore Citizen", "Singapore PR", "Foreigner"] as const;
 
-export const AGE_GROUPS = ["Below 21", "21–30", "31–40", "41–50", "51–60", "Above 60"] as const;
+// Exact strings match Lead's custom "course_age_group" select, so this writes straight onto that field.
+export const AGE_GROUPS = ["Below 21", "21-30", "31-40", "41-50", "51-60", "Above 60"] as const;
 
 export const JOB_FUNCTIONS = [
   "Human Resources",
@@ -105,9 +106,10 @@ function detailLines(input: EnquiryInput): string[] {
   return lines.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
 }
 
-/** Maps the Individual/Corporate form to submit_enquiry's fields. job_title, no_of_employees and
- * request_type land on Lead's own native fields (see icfc_grants/api/website/enquiry.py's
- * NATIVE_LEAD_FIELDS); everything else fits the endpoint's existing generic fields. */
+/** Maps the Individual/Corporate form to submit_enquiry's fields. job_title, no_of_employees,
+ * request_type, course_seniority_level, course_industry, course_nationality and course_age_group
+ * land on Lead's own native fields (see icfc_grants/api/website/enquiry.py's NATIVE_LEAD_FIELDS) -
+ * nothing the visitor submits is left only inside the free-text message. */
 export function buildEnquiryPayload(input: EnquiryInput) {
   const name = `${input.firstName} ${input.lastName}`.trim();
   const phone = `${input.phoneCountry} ${input.phoneNumber}`.trim();
@@ -124,6 +126,10 @@ export function buildEnquiryPayload(input: EnquiryInput) {
     request_type: input.kind === "corporate" ? "Course Enquiry - Corporate" : "Course Enquiry - Individual",
     job_title: input.kind === "corporate" ? input.jobFunction || "" : "",
     no_of_employees: input.kind === "corporate" ? input.companySize || "" : "",
+    course_seniority_level: input.kind === "corporate" ? input.seniorityLevel || "" : "",
+    course_industry: input.kind === "corporate" ? input.industry || "" : "",
+    course_nationality: input.kind === "individual" ? input.nationality || "" : "",
+    course_age_group: input.kind === "individual" ? input.ageGroup || "" : "",
     subject: input.courseName1,
     topic: extraCourses,
     service: input.kind === "corporate" ? input.industry || "" : "",
