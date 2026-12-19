@@ -1,7 +1,10 @@
 /**
  * Course enrolment enquiry: field options and the Individual/Corporate form payload,
- * built to fit the existing guest endpoint `icfc_grants.api.website.submit_enquiry`
- * (see lib/frappe.ts and app/api/contact/route.ts) without any backend changes.
+ * sent to the existing guest endpoint `icfc_grants.api.website.submit_enquiry`
+ * (see lib/frappe.ts and app/api/contact/route.ts). Company size, job title and the
+ * "Course Enquiry" request type land on Lead's own native fields, not just free text —
+ * see NATIVE_LEAD_FIELDS in icfc_grants/api/website/enquiry.py for the small, additive
+ * backend extension this relies on.
  */
 
 export type EnquiryKind = "individual" | "corporate";
@@ -44,7 +47,8 @@ export const SENIORITY_LEVELS = [
   "C-Suite / VP and above",
 ] as const;
 
-export const COMPANY_SIZES = ["1–10", "11–50", "51–200", "201–500", "501–1,000", "1,000+"] as const;
+// Exact strings match Lead's native "No of Employees" select, so this writes straight onto that field.
+export const COMPANY_SIZES = ["1-10", "11-50", "51-200", "201-500", "501-1000", "1000+"] as const;
 
 // Same industry list offered on the contact form (components/organisms/contact/contact-section.tsx), grouped identically.
 export const INDUSTRIES = [
@@ -101,7 +105,9 @@ function detailLines(input: EnquiryInput): string[] {
   return lines.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
 }
 
-/** Maps the Individual/Corporate form to the existing submit_enquiry guest API's accepted fields. No backend change needed. */
+/** Maps the Individual/Corporate form to submit_enquiry's fields. job_title, no_of_employees and
+ * request_type land on Lead's own native fields (see icfc_grants/api/website/enquiry.py's
+ * NATIVE_LEAD_FIELDS); everything else fits the endpoint's existing generic fields. */
 export function buildEnquiryPayload(input: EnquiryInput) {
   const name = `${input.firstName} ${input.lastName}`.trim();
   const phone = `${input.phoneCountry} ${input.phoneNumber}`.trim();
@@ -115,6 +121,9 @@ export function buildEnquiryPayload(input: EnquiryInput) {
     phone,
     company: input.kind === "corporate" ? (input.companyName || "").trim() : "",
     type: input.kind === "corporate" ? "Course Enrollment – Corporate" : "Course Enrollment – Individual",
+    request_type: input.kind === "corporate" ? "Course Enquiry - Corporate" : "Course Enquiry - Individual",
+    job_title: input.kind === "corporate" ? input.jobFunction || "" : "",
+    no_of_employees: input.kind === "corporate" ? input.companySize || "" : "",
     subject: input.courseName1,
     topic: extraCourses,
     service: input.kind === "corporate" ? input.industry || "" : "",
