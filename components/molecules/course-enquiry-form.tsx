@@ -30,7 +30,8 @@ const SESSION_KEY = "icfc_course_enquiry_submitted";
 function submittedCourseIds(): string[] {
   if (typeof window === "undefined") return [];
   try {
-    return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "[]");
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
   } catch {
     return [];
   }
