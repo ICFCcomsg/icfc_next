@@ -11,7 +11,7 @@ export async function TrainingFormats() {
   const formats: [string, string?][] = [
     ["Public classroom sessions"],
     ["In-house sessions for your team", "#in-house"],
-    ["Online courses on the ICFC Digital LMS", flags.enable_online_course ? "/training/calendar" : undefined],
+    ["Online courses on the ICFC Digital LMS", flags.enable_online_course ? "/training/courses" : undefined],
   ];
   return (
     <section className="py-20 max-[767px]:py-12">

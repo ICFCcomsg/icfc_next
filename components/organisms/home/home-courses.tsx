@@ -22,7 +22,7 @@ export async function HomeCourses() {
             <h2 className={`${h2} mb-2!`}>{h.courses_title}</h2>
             <p className={p}>{h.courses_intro}</p>
           </div>
-          <SiteLink href="/training/calendar" className="font-medium text-[#AB052D]">{h.courses_all} →</SiteLink>
+          <SiteLink href="/training/courses" className="font-medium text-[#AB052D]">{h.courses_all} →</SiteLink>
         </div>
         <div className="grid grid-cols-4 max-[1199px]:grid-cols-2 max-[575px]:grid-cols-1 gap-6">
           {next.map((c) => (

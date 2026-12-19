@@ -26,7 +26,8 @@ const navigation: [NavKey, string, SubLink[]?][] = [
     "training",
     "/training",
     [
-      ["Online courses", "/training/calendar"],
+      ["Course calendar", "/training/calendar"],
+      ["Online courses", "/training/courses"],
       ["In-house training", "/training#in-house"],
       ["Funding and discounts", "/training/funding"],
       ["LMS terms", "/training/lms-terms"],
@@ -56,7 +57,7 @@ function subscribeScroll(update: () => void) {
 export function SiteHeader({ route, onlineCourses, loginUrl }: { route: string; onlineCourses: boolean; loginUrl?: string }) {
   const nav = onlineCourses
     ? navigation
-    : navigation.map(([key, path, subs]) => [key, path, subs?.filter(([, href]) => href !== "/training/calendar")] as (typeof navigation)[number]);
+    : navigation.map(([key, path, subs]) => [key, path, subs?.filter(([, href]) => href !== "/training/calendar" && href !== "/training/courses")] as (typeof navigation)[number]);
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const [query, setQuery] = useState("");
   // The URL decides the language: "/zh-hans/..." is Simplified Chinese, unprefixed is English.
