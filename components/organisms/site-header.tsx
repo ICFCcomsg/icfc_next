@@ -161,15 +161,6 @@ export function SiteHeader({ route, onlineCourses, loginUrl }: { route: string; 
         >
           {copy.header.get_quote} ↗
         </SiteLink>
-        {loginUrl && (
-          <a
-            href={loginUrl}
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-white/20 bg-transparent text-2xl transition-colors hover:bg-[#AB052D] md:size-13.5"
-            aria-label="Log in to the ICFC Digital LMS"
-          >
-            <Icon name="user" />
-          </a>
-        )}
         <button
           className="grid size-9 shrink-0 place-items-center rounded-full border border-white/20 bg-transparent text-2xl transition-colors hover:bg-[#AB052D] md:size-13.5"
           type="button"
@@ -232,6 +223,11 @@ export function SiteHeader({ route, onlineCourses, loginUrl }: { route: string; 
           </SiteLink>
           <EmailLink className="whitespace-nowrap">
             <Icon name="mail" className="mr-2" /> {copy.top.send_mail_label}{" "}</EmailLink>
+          {loginUrl && (
+            <a href={loginUrl} className="whitespace-nowrap">
+              <Icon name="user" className="mr-2" /> Log in
+            </a>
+          )}
         </div>
       </div>
       <div aria-hidden={sticky} inert={sticky}>
