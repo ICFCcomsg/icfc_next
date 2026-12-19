@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { EnrollButton } from "@/components/molecules/enroll-button";
 
 /** A course run from the LMS feed (lib/lms.ts). */
 export type Course = {
@@ -100,9 +101,9 @@ export function LmsCalendar({ courses, locale = "en-SG" }: { courses: Course[]; 
               </div>
               <div className="icfc-cal-cta">
                 {c.feeSGD != null && <p className="icfc-fee">S${Number(c.feeSGD).toLocaleString("en-SG")}</p>}
-                <a className="icfc-btn" href={c.url} target="_blank" rel="noopener noreferrer">
-                  Book
-                </a>
+                <EnrollButton courseTitle={c.title} className="icfc-btn">
+                  Enrol
+                </EnrollButton>
               </div>
             </li>
           ))}
@@ -130,9 +131,9 @@ export function LmsCalendar({ courses, locale = "en-SG" }: { courses: Course[]; 
                   <>
                     <span className="icfc-cal-num">{day}</span>
                     {onDay(day).map((c) => (
-                      <a key={c.id} className="icfc-cal-chip" href={c.url} target="_blank" rel="noopener noreferrer" title={c.title}>
+                      <EnrollButton key={c.id} courseTitle={c.title} className="icfc-cal-chip">
                         {c.title}
-                      </a>
+                      </EnrollButton>
                     ))}
                   </>
                 )}

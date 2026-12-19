@@ -1,8 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // "Online courses" links; inlined at build so the client header can use it.
-  env: { LMS_COURSES_URL: new URL("/lms/courses", process.env.CRM_API_HOST || "https://icfc.digital").href },
   headers() {
     const year = [{ key: "Cache-Control", value: "public, max-age=31536000, stale-while-revalidate=86400" }];
     return [

@@ -1,4 +1,5 @@
 import { SiteLink } from "@/components/atoms/site-link";
+import { EnrollButton } from "@/components/molecules/enroll-button";
 import { CONTAINER } from "@/components/atoms/container";
 import { getDictionary } from "@/lib/dictionary";
 import siteEn from "@/lib/i18n/site/en.json";
@@ -47,9 +48,9 @@ export async function HomeCourses() {
               </div>
               <h3 className="mt-0 mb-2 text-[18px] font-semibold leading-snug text-[#2B3944]">{c.title}</h3>
               <p className="mt-0 mb-5 text-[14px] text-[#616C74]">{h.courses_mode}: {c.mode}</p>
-              <a href={c.url} target="_blank" rel="noopener noreferrer" className="mt-auto rounded-lg bg-[#F1F3F5] py-2.5 text-center text-[15px] font-medium text-[#2B3944] hover:bg-[#AB052D] hover:text-white">
+              <EnrollButton courseTitle={c.title} className="mt-auto rounded-lg bg-[#F1F3F5] py-2.5 text-center text-[15px] font-medium text-[#2B3944] hover:bg-[#AB052D] hover:text-white">
                 {h.courses_book} →
-              </a>
+              </EnrollButton>
             </div>
           ))}
         </div>

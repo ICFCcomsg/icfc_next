@@ -1,0 +1,137 @@
+/**
+ * Course enrolment enquiry: field options and the Individual/Corporate form payload,
+ * built to fit the existing guest endpoint `icfc_grants.api.website.submit_enquiry`
+ * (see lib/frappe.ts and app/api/contact/route.ts) without any backend changes.
+ */
+
+export type EnquiryKind = "individual" | "corporate";
+
+export const PHONE_COUNTRIES = [
+  { code: "+65", label: "Singapore (+65)" },
+  { code: "+60", label: "Malaysia (+60)" },
+  { code: "+62", label: "Indonesia (+62)" },
+  { code: "+91", label: "India (+91)" },
+  { code: "+86", label: "China (+86)" },
+  { code: "+852", label: "Hong Kong (+852)" },
+  { code: "+84", label: "Vietnam (+84)" },
+  { code: "+63", label: "Philippines (+63)" },
+  { code: "+66", label: "Thailand (+66)" },
+] as const;
+
+export const NATIONALITIES = ["Singapore Citizen", "Singapore PR", "Foreigner"] as const;
+
+export const AGE_GROUPS = ["Below 21", "21–30", "31–40", "41–50", "51–60", "Above 60"] as const;
+
+export const JOB_FUNCTIONS = [
+  "Human Resources",
+  "Information Technology",
+  "Finance & Accounting",
+  "Sales & Marketing",
+  "Operations",
+  "Quality / Audit / Compliance",
+  "Legal",
+  "Engineering",
+  "Administration",
+  "Other",
+] as const;
+
+export const SENIORITY_LEVELS = [
+  "Executive / Staff",
+  "Senior Executive",
+  "Manager",
+  "Senior Manager",
+  "Director",
+  "C-Suite / VP and above",
+] as const;
+
+export const COMPANY_SIZES = ["1–10", "11–50", "51–200", "201–500", "501–1,000", "1,000+"] as const;
+
+// Same industry list offered on the contact form (components/organisms/contact/contact-section.tsx), grouped identically.
+export const INDUSTRIES = [
+  { group: "Digital & Technology", options: ["Financial Technology (FinTech)", "Cybersecurity", "Artificial Intelligence & Data Analytics", "E-Commerce & Digital Retail", "Telecommunications & Connectivity", "Government Technology (GovTech)", "Media, Gaming & Creative Tech", "Education Technology (EdTech)"] },
+  { group: "Health & Life Sciences", options: ["Healthcare & MedTech", "Biomedical Sciences & Pharma"] },
+  { group: "Manufacturing & Industry", options: ["Advanced Manufacturing", "Logistics & Supply Chain", "Food & Beverage / Agri-Food Tech", "Maritime & Port Services", "Aerospace & Aviation", "Chemicals & Energy"] },
+  { group: "Professional & Business Services", options: ["Professional & Legal Services", "HR Technology & Workforce Solutions", "Insurance & Risk Management", "Tourism, MICE & Hospitality", "Retail & Consumer Goods", "Social Services & Non-Profit"] },
+  { group: "Sustainability & Infrastructure", options: ["Green Technology & Sustainability", "Water, Utilities & Smart Infrastructure", "Construction & Real Estate"] },
+] as const;
+
+/** The PDPA consent wording recorded on submit, so what the visitor agreed to is auditable later. */
+export const CONSENT_VERSION = "course-enquiry-v1";
+export const CONSENT_TEXT =
+  "I have read and I agree to the Privacy Policy. I hereby consent to the collection, use and disclosure of my personal data in accordance with the terms of the Privacy Policy. I also consent to ICFC following up on my course enquiry and providing me with additional information.";
+
+export type EnquiryInput = {
+  kind: EnquiryKind;
+  firstName: string;
+  lastName: string;
+  email: string; // "Email" (individual) or "Company Email Address" (corporate)
+  phoneCountry: string;
+  phoneNumber: string;
+  nationality?: string; // individual only
+  ageGroup?: string; // individual only
+  jobFunction?: string; // corporate only
+  seniorityLevel?: string; // corporate only
+  industry?: string; // corporate only
+  companyName?: string; // corporate only
+  companySize?: string; // corporate only
+  courseName1: string;
+  courseName2?: string;
+  courseName3?: string;
+  message?: string;
+  pdpaConsent: boolean;
+  marketingOptIn: boolean;
+  page?: string;
+  lang?: string;
+  /** Honeypot: real visitors never fill this. */
+  website?: string;
+};
+
+function detailLines(input: EnquiryInput): string[] {
+  const lines: [string, string | undefined][] =
+    input.kind === "corporate"
+      ? [
+          ["Job function", input.jobFunction],
+          ["Seniority level", input.seniorityLevel],
+          ["Company size", input.companySize],
+        ]
+      : [
+          ["Nationality", input.nationality],
+          ["Age group", input.ageGroup],
+        ];
+  return lines.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
+}
+
+/** Maps the Individual/Corporate form to the existing submit_enquiry guest API's accepted fields. No backend change needed. */
+export function buildEnquiryPayload(input: EnquiryInput) {
+  const name = `${input.firstName} ${input.lastName}`.trim();
+  const phone = `${input.phoneCountry} ${input.phoneNumber}`.trim();
+  const extraCourses = [input.courseName2, input.courseName3].filter(Boolean).join(" · ");
+  const details = detailLines(input);
+  const message = [...details, details.length ? "" : null, (input.message || "").trim()].filter((l) => l !== null).join("\n").trim();
+
+  return {
+    name,
+    email: input.email.trim(),
+    phone,
+    company: input.kind === "corporate" ? (input.companyName || "").trim() : "",
+    type: input.kind === "corporate" ? "Course Enrollment – Corporate" : "Course Enrollment – Individual",
+    subject: input.courseName1,
+    topic: extraCourses,
+    service: input.kind === "corporate" ? input.industry || "" : "",
+    country: input.kind === "individual" ? input.nationality || "" : "",
+    page: input.page || "",
+    message,
+    consent: {
+      at: new Date().toISOString(),
+      version: CONSENT_VERSION,
+      lang: input.lang || "en",
+      pdpa_notice: input.pdpaConsent,
+      email_text: input.pdpaConsent ? CONSENT_TEXT : null,
+      phone_text: null,
+    },
+    marketing_email: input.marketingOptIn === true,
+    marketing_phone: false,
+    pdpa: input.pdpaConsent ? "on" : "",
+    website: input.website || "",
+  };
+}
