@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { Modal } from "@/components/atoms/modal";
 import { SiteLink } from "@/components/atoms/site-link";
@@ -23,21 +23,42 @@ const select =
 const label = "mb-1.5 block text-[14px] font-semibold text-[#2B3944]";
 const field = "mb-4";
 
-// One enrolment enquiry per browser session: a second open shows a locked message instead of the form.
+// One enrolment enquiry per course per browser session (not a blanket lock — enquiring about a
+// different course is always allowed). Keyed by course id so a second open for the SAME course
+// shows a locked message instead of the form, but other courses are unaffected.
 const SESSION_KEY = "icfc_course_enquiry_submitted";
-const hasSubmittedThisSession = () => typeof window !== "undefined" && sessionStorage.getItem(SESSION_KEY) === "1";
+function submittedCourseIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+function markCourseSubmitted(courseId: string) {
+  const ids = submittedCourseIds();
+  if (!ids.includes(courseId)) sessionStorage.setItem(SESSION_KEY, JSON.stringify([...ids, courseId]));
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^\d{7,15}$/;
 
 /** Individual/Corporate course enrolment enquiry, styled after the ICFC contact form. Modeled on the
  * reference enquiry form's field set (see lib/course-enquiry.ts for the exact mapping). */
-export function CourseEnquiryForm({ courseTitle, onClose }: { courseTitle: string; onClose: () => void }) {
+export function CourseEnquiryForm({ courseId, courseTitle, onClose }: { courseId: string; courseTitle: string; onClose: () => void }) {
   const [kind, setKind] = useState<EnquiryKind>("individual");
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
-  const [lockedOnMount] = useState(hasSubmittedThisSession);
+  const [lockedOnMount] = useState(() => submittedCourseIds().includes(courseId));
   const [done, setDone] = useState(false);
   const submitting = useRef(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const statusId = useId();
   const pathname = usePathname();
+
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,11 +66,35 @@ export function CourseEnquiryForm({ courseTitle, onClose }: { courseTitle: strin
     const form = event.currentTarget;
     const data = new FormData(form);
     const text = (name: string) => String(data.get(name) ?? "").trim();
+
+    const firstName = text("firstName");
+    const lastName = text("lastName");
+    const email = text("email");
+    const phoneDigits = text("phoneNumber").replace(/[\s-]/g, "");
+    const pdpaConsent = data.get("pdpaConsent") === "on";
+
+    let error: string | null = null;
+    if (!firstName) error = "Please enter your first name.";
+    else if (!lastName) error = "Please enter your last name.";
+    else if (!EMAIL_RE.test(email)) error = "Please enter a valid email address.";
+    else if (!PHONE_RE.test(phoneDigits)) error = "Please enter a valid phone number (7-15 digits, no letters).";
+    else if (kind === "corporate" && !text("jobFunction")) error = "Please select a job function.";
+    else if (kind === "corporate" && !text("seniorityLevel")) error = "Please select a seniority level.";
+    else if (kind === "corporate" && !text("industry")) error = "Please select an industry.";
+    else if (kind === "corporate" && !text("companySize")) error = "Please select a company size.";
+    else if (kind === "corporate" && !text("companyName")) error = "Please enter your company name.";
+    else if (!pdpaConsent) error = "Please agree to the Privacy Policy to continue.";
+
+    if (error) {
+      setStatus({ ok: false, text: error });
+      return;
+    }
+
     const payload = buildEnquiryPayload({
       kind,
-      firstName: text("firstName"),
-      lastName: text("lastName"),
-      email: text("email"),
+      firstName,
+      lastName,
+      email,
       phoneCountry: text("phoneCountry") || "+65",
       phoneNumber: text("phoneNumber"),
       nationality: kind === "individual" ? text("nationality") : undefined,
@@ -63,7 +108,7 @@ export function CourseEnquiryForm({ courseTitle, onClose }: { courseTitle: strin
       courseName2: text("courseName2"),
       courseName3: text("courseName3"),
       message: text("message"),
-      pdpaConsent: data.get("pdpaConsent") === "on",
+      pdpaConsent,
       marketingOptIn: data.get("marketingOptIn") === "on",
       page: pathname,
       website: text("website"),
@@ -80,9 +125,10 @@ export function CourseEnquiryForm({ courseTitle, onClose }: { courseTitle: strin
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to submit your enrolment enquiry.");
       setStatus({ ok: true, text: "Thank you! Your enquiry has been submitted. We'll be in touch by email shortly." });
-      sessionStorage.setItem(SESSION_KEY, "1");
+      markCourseSubmitted(courseId);
       setDone(true);
       form.reset();
+      closeTimer.current = setTimeout(onClose, 1800);
     } catch (error) {
       setStatus({ ok: false, text: error instanceof Error ? error.message : "Unable to submit. Please try again." });
     } finally {
@@ -102,8 +148,8 @@ export function CourseEnquiryForm({ courseTitle, onClose }: { courseTitle: strin
 
       {lockedOnMount ? (
         <p className="text-[15px] leading-relaxed text-[#2B3944]">
-          You&apos;ve already submitted an enrolment enquiry in this session. Our team will be in touch by email shortly.
-          If you need to submit another enquiry, please contact us at <a href="mailto:admin@icfc.com.sg" className="font-semibold text-[#AB052D] underline">admin@icfc.com.sg</a>.
+          You&apos;ve already submitted an enrolment enquiry for this course. Our team will be in touch by email shortly.
+          If you need to submit another enquiry for this course, please contact us at <a href="mailto:admin@icfc.com.sg" className="font-semibold text-[#AB052D] underline">admin@icfc.com.sg</a>.
         </p>
       ) : (
       <>

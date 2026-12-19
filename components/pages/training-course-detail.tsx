@@ -73,6 +73,7 @@ export function TrainingCourseDetailPageContent({ course, locale = "en-SG" }: { 
                   Enrol as an individual or on behalf of your organisation. We&apos;ll confirm your seat by email.
                 </p>
                 <EnrollButton
+                  courseId={course.id}
                   courseTitle={course.title}
                   className="block w-full rounded-lg bg-[#2B3944] py-3.5 text-center text-[16px] font-medium text-white transition-colors hover:bg-[#AB052D]"
                 >
