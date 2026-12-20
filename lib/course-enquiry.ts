@@ -21,6 +21,22 @@ export const PHONE_COUNTRIES = [
   { code: "+66", label: "Thailand (+66)" },
 ] as const;
 
+// Approximate national mobile-number shape per country code: strict enough to catch obviously wrong
+// input (too short/long, wrong leading digit), lenient enough not to block real numbers. Falls back
+// to a generic 7-15 digit check for any country code not listed here.
+export const PHONE_PATTERNS: Record<string, RegExp> = {
+  "+65": /^[3689]\d{7}$/, // Singapore: 8 digits, starts 3/6/8/9
+  "+60": /^1\d{8,9}$/, // Malaysia: mobile starts with 1, 9-10 digits total
+  "+62": /^8\d{8,11}$/, // Indonesia: mobile starts with 8, 9-12 digits total
+  "+91": /^[6-9]\d{9}$/, // India: 10 digits, starts 6-9
+  "+86": /^1\d{10}$/, // China: mobile, 11 digits starting with 1
+  "+852": /^[2-9]\d{7}$/, // Hong Kong: 8 digits
+  "+84": /^\d{9,10}$/, // Vietnam: 9-10 digits
+  "+63": /^9\d{9}$/, // Philippines: mobile starts with 9, 10 digits total
+  "+66": /^\d{9}$/, // Thailand: 9 digits
+};
+export const DEFAULT_PHONE_PATTERN = /^\d{7,15}$/;
+
 export const NATIONALITIES = ["Singapore Citizen", "Singapore PR", "Foreigner"] as const;
 
 // Exact strings match Lead's custom "course_age_group" select, so this writes straight onto that field.
