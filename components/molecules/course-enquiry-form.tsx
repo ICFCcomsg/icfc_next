@@ -7,10 +7,12 @@ import { SiteLink } from "@/components/atoms/site-link";
 import {
   AGE_GROUPS,
   COMPANY_SIZES,
+  DEFAULT_PHONE_PATTERN,
   INDUSTRIES,
   JOB_FUNCTIONS,
   NATIONALITIES,
   PHONE_COUNTRIES,
+  PHONE_PATTERNS,
   SENIORITY_LEVELS,
   buildEnquiryPayload,
   type EnquiryKind,
@@ -42,7 +44,6 @@ function markCourseSubmitted(courseId: string) {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_RE = /^\d{7,15}$/;
 
 /** Individual/Corporate course enrolment enquiry, styled after the ICFC contact form. Modeled on the
  * reference enquiry form's field set (see lib/course-enquiry.ts for the exact mapping). */
@@ -71,14 +72,16 @@ export function CourseEnquiryForm({ courseId, courseTitle, onClose }: { courseId
     const firstName = text("firstName");
     const lastName = text("lastName");
     const email = text("email");
+    const phoneCountry = text("phoneCountry") || "+65";
     const phoneDigits = text("phoneNumber").replace(/[\s-]/g, "");
+    const phonePattern = PHONE_PATTERNS[phoneCountry] || DEFAULT_PHONE_PATTERN;
     const pdpaConsent = data.get("pdpaConsent") === "on";
 
     let error: string | null = null;
     if (!firstName) error = "Please enter your first name.";
     else if (!lastName) error = "Please enter your last name.";
     else if (!EMAIL_RE.test(email)) error = "Please enter a valid email address.";
-    else if (!PHONE_RE.test(phoneDigits)) error = "Please enter a valid phone number (7-15 digits, no letters).";
+    else if (!phonePattern.test(phoneDigits)) error = `Please enter a valid phone number for the selected country (${phoneCountry}).`;
     else if (kind === "corporate" && !text("jobFunction")) error = "Please select a job function.";
     else if (kind === "corporate" && !text("seniorityLevel")) error = "Please select a seniority level.";
     else if (kind === "corporate" && !text("industry")) error = "Please select an industry.";
@@ -96,7 +99,7 @@ export function CourseEnquiryForm({ courseId, courseTitle, onClose }: { courseId
       firstName,
       lastName,
       email,
-      phoneCountry: text("phoneCountry") || "+65",
+      phoneCountry,
       phoneNumber: text("phoneNumber"),
       nationality: kind === "individual" ? text("nationality") : undefined,
       ageGroup: kind === "individual" ? text("ageGroup") : undefined,

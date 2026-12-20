@@ -18,6 +18,17 @@ test("contact proxies to the Frappe guest API without credentials", async () => 
       return Response.json({ message: { success: true } });
     };
     assert.equal((await POST(request(fields, "https://other.example.com"))).status, 403);
+
+    // Behind a reverse proxy, request.url's host can be an internal address while X-Forwarded-Host
+    // carries the real public domain - the real site matching its own forwarded host must be allowed.
+    const proxied = new Request("http://localhost/api/contact", {
+      method: "POST",
+      headers: { origin: "https://uat.icfc.com.sg", "x-forwarded-host": "uat.icfc.com.sg", "Content-Type": "application/json" },
+      body: JSON.stringify(fields),
+    });
+    assert.equal((await POST(proxied)).status, 200, "allowed when Origin matches X-Forwarded-Host, even if request.url does not");
+    calls.length = 0;
+
     assert.equal((await POST(request(null))).status, 400);
     assert.equal((await POST(new Request("http://localhost/api/contact", { method: "POST", body: "{" }))).status, 400);
     assert.equal((await POST(request({ ...fields, website: "bot" }))).status, 200);
