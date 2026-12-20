@@ -14,6 +14,7 @@ export type Course = {
   feeSGD?: number | null;
   seats?: number | null;
   funding?: string;
+  image?: string | null;
   url: string;
 };
 

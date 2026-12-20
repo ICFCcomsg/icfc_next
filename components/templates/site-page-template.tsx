@@ -15,6 +15,8 @@ export async function SitePageTemplate({
   children: ReactNode;
 }) {
   const flags = await getSiteFlags();
+  // Profile icon → the ICFC Digital LMS's own login page; there is no separate account system on this site.
+  const loginUrl = process.env.CRM_API_HOST ? new URL("/login", process.env.CRM_API_HOST).href : undefined;
   return (
     <SiteMotion>
       <div className="overflow-x-clip">
@@ -37,7 +39,7 @@ export async function SitePageTemplate({
           "services",
         ].includes(route) && <CursorFollower />}
 
-        <SiteHeader route={route} onlineCourses={!!flags.enable_online_course} />
+        <SiteHeader route={route} onlineCourses={!!flags.enable_online_course} loginUrl={loginUrl} />
         {children}
         <SiteFooter onlineCourses={!!flags.enable_online_course} />
       </div>
