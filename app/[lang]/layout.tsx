@@ -11,7 +11,7 @@ import { getDictionary } from "@/lib/dictionary";
 import { jsonLdHtml, organizationJsonLd } from "@/lib/jsonld";
 import { LANGS, getLang, isPublished } from "@/lib/i18n";
 
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-TBN45MW";
 const GA_ID = "G-MG4YJ72M3K";
 
 const interTight = localFont({
