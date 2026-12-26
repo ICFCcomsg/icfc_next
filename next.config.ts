@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       // ponytail: public/ files aren't hashed; a changed file keeps its name, so rename it (or bump ?v=) to bust caches.
       { source: "/images/:path*", headers: year },
       { source: "/assets/:path*", headers: year },
+      { source: "/auth.md", headers: [{ key: "Content-Type", value: "text/markdown; charset=utf-8" }] },
     ];
   },
   redirects() {

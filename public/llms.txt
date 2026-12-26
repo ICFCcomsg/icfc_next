@@ -9,6 +9,7 @@
 - [About and impartiality](https://icfc.com.sg/about)
 - [SS 680 certified consultancy](https://icfc.com.sg/about/ss-680-certified-consultancy): ICFC's consultancy is led by consultants certified to SS 680:2021; the certification is held by the consultants, not by ICFC
 - [Contact](https://icfc.com.sg/contact): +65 8601 7001, admin@icfc.com.sg
+- [Agent access (auth.md)](https://icfc.com.sg/auth.md): the site is public; agents need no registration or credentials
 
 ## Popular services
 - [CSA Cyber Trust mark (SS 712)](https://icfc.com.sg/services/cyber-trust-mark-ss-712)
